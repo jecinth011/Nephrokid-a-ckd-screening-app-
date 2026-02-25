@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "952075723076",
+    "project_id": "ckd-detection",
+    "storage_bucket": "ckd-detection.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:952075723076:android:90668b21f4e9425cedb711",
+        "android_client_info": {
+          "package_name": "com.example.ckdv2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA3b2jG_ru35rHXJypXnCbsGcIkPNe9vfQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

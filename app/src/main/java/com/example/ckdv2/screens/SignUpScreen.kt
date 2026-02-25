@@ -21,7 +21,9 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun SignUpScreen(
     onLoginClick: () -> Unit,
-    onSignUpClick: (email: String, password: String, confirmPassword: String) -> Unit
+    onSignUpClick: (email: String, password: String, confirmPassword: String, fullName: String) -> Unit,
+    errorMessage: String? = null,
+    isLoading: Boolean = false
 ) {
     var fullName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -66,11 +68,24 @@ fun SignUpScreen(
                 modifier = Modifier.padding(bottom = 30.dp)
             )
 
+            // show error if present
+            if (!errorMessage.isNullOrEmpty()) {
+                Text(
+                    text = errorMessage,
+                    color = Color.Red,
+                    fontSize = 14.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp)
+                )
+            }
+
             // Full Name Field (no leading icon)
             OutlinedTextField(
                 value = fullName,
-                onValueChange = { fullName = it },
+                onValueChange = { if (!isLoading) fullName = it },
                 label = { Text("Full Name") },
+                enabled = !isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
@@ -90,8 +105,9 @@ fun SignUpScreen(
             // Email Field (no leading icon)
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = { if (!isLoading) email = it },
                 label = { Text("Email Address") },
+                enabled = !isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
@@ -112,16 +128,18 @@ fun SignUpScreen(
             OutlinedTextField(
                 value = password,
                 onValueChange = {
-                    password = it
-                    if (confirmPassword.isNotEmpty() && it != confirmPassword) {
-                        passwordError = "Passwords do not match"
-                    } else {
-                        passwordError = ""
+                    if (!isLoading) {
+                        password = it
+                        if (confirmPassword.isNotEmpty() && it != confirmPassword) {
+                            passwordError = "Passwords do not match"
+                        } else {
+                            passwordError = ""
+                        }
                     }
                 },
                 label = { Text("Password") },
                 trailingIcon = {
-                    TextButton(onClick = { passwordVisible = !passwordVisible }) {
+                    TextButton(onClick = { passwordVisible = !passwordVisible }, enabled = !isLoading) {
                         Text(
                             text = if (passwordVisible) "Hide" else "Show",
                             color = Color.White
@@ -129,6 +147,7 @@ fun SignUpScreen(
                     }
                 },
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                enabled = !isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
@@ -149,16 +168,18 @@ fun SignUpScreen(
             OutlinedTextField(
                 value = confirmPassword,
                 onValueChange = {
-                    confirmPassword = it
-                    if (it != password) {
-                        passwordError = "Passwords do not match"
-                    } else {
-                        passwordError = ""
+                    if (!isLoading) {
+                        confirmPassword = it
+                        if (it != password) {
+                            passwordError = "Passwords do not match"
+                        } else {
+                            passwordError = ""
+                        }
                     }
                 },
                 label = { Text("Confirm Password") },
                 trailingIcon = {
-                    TextButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
+                    TextButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }, enabled = !isLoading) {
                         Text(
                             text = if (confirmPasswordVisible) "Hide" else "Show",
                             color = Color.White
@@ -166,6 +187,7 @@ fun SignUpScreen(
                     }
                 },
                 visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                enabled = !isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp),
@@ -205,7 +227,8 @@ fun SignUpScreen(
             ) {
                 Checkbox(
                     checked = agreeToTerms,
-                    onCheckedChange = { agreeToTerms = it },
+                    onCheckedChange = { if (!isLoading) agreeToTerms = it },
+                    enabled = !isLoading,
                     colors = CheckboxDefaults.colors(
                         checkedColor = Color.White,
                         uncheckedColor = Color.White.copy(alpha = 0.5f)
@@ -222,8 +245,8 @@ fun SignUpScreen(
             // Sign Up Button
             Button(
                 onClick = {
-                    if (passwordError.isEmpty() && agreeToTerms) {
-                        onSignUpClick(email, password, confirmPassword)
+                    if (passwordError.isEmpty() && agreeToTerms && !isLoading) {
+                        onSignUpClick(email, password, confirmPassword, fullName)
                     }
                 },
                 modifier = Modifier
@@ -234,7 +257,7 @@ fun SignUpScreen(
                     containerColor = Color.White
                 ),
                 shape = RoundedCornerShape(12.dp),
-                enabled = passwordError.isEmpty() && agreeToTerms
+                enabled = passwordError.isEmpty() && agreeToTerms && !isLoading
             ) {
                 Text(
                     text = "Create Account",
@@ -253,7 +276,7 @@ fun SignUpScreen(
                     color = Color.White.copy(alpha = 0.7f),
                     fontSize = 14.sp
                 )
-                TextButton(onClick = onLoginClick) {
+                TextButton(onClick = onLoginClick, enabled = !isLoading) {
                     Text(
                         text = "Sign In",
                         color = Color.White,

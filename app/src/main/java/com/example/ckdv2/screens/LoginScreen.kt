@@ -8,6 +8,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -21,7 +23,10 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun LoginScreen(
     onSignUpClick: () -> Unit,
-    onLoginClick: (email: String, password: String) -> Unit
+    onLoginClick: (email: String, password: String) -> Unit,
+    onForgotPasswordClick: () -> Unit,
+    errorMessage: String? = null,
+    isLoading: Boolean = false
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -62,11 +67,24 @@ fun LoginScreen(
                 modifier = Modifier.padding(bottom = 40.dp)
             )
 
-            // Email Field (removed leading icon to avoid icon dependency)
+            // Error Message
+            if (!errorMessage.isNullOrEmpty()) {
+                Text(
+                    text = errorMessage,
+                    color = Color.Red,
+                    fontSize = 14.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp)
+                )
+            }
+
+            // Email Field
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = { if (!isLoading) email = it },
                 label = { Text("Email Address") },
+                enabled = !isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
@@ -83,13 +101,13 @@ fun LoginScreen(
                 shape = RoundedCornerShape(12.dp)
             )
 
-            // Password Field (no icon dependency; use text toggle)
+            // Password Field
             OutlinedTextField(
                 value = password,
-                onValueChange = { password = it },
+                onValueChange = { if (!isLoading) password = it },
                 label = { Text("Password") },
                 trailingIcon = {
-                    TextButton(onClick = { passwordVisible = !passwordVisible }) {
+                    TextButton(onClick = { passwordVisible = !passwordVisible }, enabled = !isLoading) {
                         Text(
                             text = if (passwordVisible) "Hide" else "Show",
                             color = Color.White
@@ -97,9 +115,10 @@ fun LoginScreen(
                     }
                 },
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                enabled = !isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 24.dp),
+                    .padding(bottom = 8.dp), // Reduced padding here
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = Color.White,
@@ -113,15 +132,22 @@ fun LoginScreen(
                 shape = RoundedCornerShape(12.dp)
             )
 
-            // Forgot Password
-            Text(
-                text = "Forgot Password?",
-                color = Color.White,
+            // --- FIXED: Forgot Password Button ---
+            // Replaced the non-clickable Text with a clickable TextButton aligned to the right
+            Box(
                 modifier = Modifier
-                    .align(Alignment.End)
+                    .fillMaxWidth()
                     .padding(bottom = 24.dp),
-                fontSize = 14.sp
-            )
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                TextButton(onClick = onForgotPasswordClick) {
+                    Text(
+                        text = "Forgot Password?",
+                        color = Color.White,
+                        fontSize = 14.sp
+                    )
+                }
+            }
 
             // Login Button
             Button(
@@ -133,7 +159,8 @@ fun LoginScreen(
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.White
                 ),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                enabled = !isLoading
             ) {
                 Text(
                     text = "Sign In",
@@ -149,7 +176,7 @@ fun LoginScreen(
                     .padding(vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Divider(
+                HorizontalDivider(
                     modifier = Modifier
                         .weight(1f)
                         .height(1.dp),
@@ -161,7 +188,7 @@ fun LoginScreen(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     fontSize = 14.sp
                 )
-                Divider(
+                HorizontalDivider(
                     modifier = Modifier
                         .weight(1f)
                         .height(1.dp),
@@ -172,20 +199,22 @@ fun LoginScreen(
             // Sign Up Link
             Row(
                 modifier = Modifier.padding(top = 16.dp),
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "Don't have an account? ",
                     color = Color.White.copy(alpha = 0.7f),
                     fontSize = 14.sp
                 )
-                TextButton(onClick = onSignUpClick) {
+                TextButton(onClick = onSignUpClick, enabled = !isLoading) {
                     Text(
                         text = "Sign Up",
                         color = Color.White,
-                        fontSize = 14.sp
-                    )
+                        fontSize = 14.sp)
+
                 }
+                // --- FIXED: Removed the duplicate "Forgot Password" button here ---
             }
         }
     }
